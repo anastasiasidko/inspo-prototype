@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspo prototype</title>
+<style id="app-css">
+  :root { --ink:#31333f; --muted:#808495; --line:#d9dbe1; --field:#f0f2f6; --red:#ff4b4b; --green:#1e9e50; --link:#0054a3; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font:18px/1.6 "Source Sans Pro","Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  main { max-width:740px; margin:0 auto; padding:48px 16px 96px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
+  h1 { font-size:42px; margin:0; line-height:1.2; }
+  h2 { font-size:27px; margin:16px 0 10px; line-height:1.3; }
+  h3 { font-size:25px; margin:4px 0 12px; }
+  p { margin:0 0 12px; }
+  a { color:var(--link); cursor:pointer; text-decoration:underline; }
+  .tag { font-size:13px; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:1px 10px; display:inline-block; }
+  .muted { color:var(--muted); }
+  label.l { display:block; margin:14px 0 4px; }
+  input[type=text], input[type=number], textarea { width:100%; border:1px solid transparent; background:var(--field); border-radius:8px; padding:9px 12px; font:inherit; color:inherit; }
+  input:focus, textarea:focus { outline:none; border-color:var(--red); }
+  textarea { resize:vertical; }
+  button { font:inherit; color:inherit; background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 14px; cursor:pointer; }
+  button:hover { border-color:var(--red); color:var(--red); }
+  button.primary { background:var(--red); border-color:var(--red); color:#fff; }
+  button.primary:hover { background:#e63e3e; color:#fff; }
+  button.green { background:var(--green); border-color:var(--green); color:#fff; }
+  button.green:hover { background:#178544; color:#fff; }
+  button.add, button.add:hover { background:#fff; border:2px solid var(--green); color:var(--ink); }
+  button.rej, button.rej:hover { background:#fff; border:2px solid var(--red); color:var(--ink); }
+  button.add.on, button.add.on:hover { background:var(--green); color:#fff; }
+  button.rej.on, button.rej.on:hover { background:var(--red); color:#fff; }
+  button.wide { width:100%; padding:14px; }
+  .row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:12px 0; }
+  .between { justify-content:space-between; }
+  .tabs { display:flex; gap:18px; border-bottom:1px solid var(--line); margin:18px 0 4px; }
+  .tabs button { border:0; border-bottom:2px solid transparent; border-radius:0; padding:4px 0; }
+  .tabs button.on { color:var(--red); border-bottom-color:var(--red); }
+  .box { border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:0 0 14px; }
+  .box .box { padding:12px 14px; }
+  .cols { display:grid; grid-template-columns:3fr 2fr; gap:16px; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:17px; }
+  th, td { border:1px solid #e6e7eb; padding:7px 11px; text-align:left; vertical-align:top; }
+  .badge { background:#fff1e6; color:#d9600a; border-radius:6px; padding:2px 8px; font-size:16px; }
+  .note { border-radius:8px; padding:12px 16px; margin:0 0 14px; background:#e8f2fc; color:#004280; }
+  .ok { background:#e6f6ec; color:#116b34; }
+  .warn { background:#fff8e1; color:#7a5b00; }
+  .ticks { list-style:none; padding:0; }
+  .ticks li { padding:4px 0; }
+  .spin { width:20px; height:20px; border:3px solid var(--field); border-top-color:var(--red); border-radius:50%; display:inline-block; animation:s .8s linear infinite; vertical-align:-4px; margin-right:8px; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  #toast { position:fixed; right:16px; bottom:16px; max-width:360px; background:#262730; color:#fff; border-radius:10px; padding:12px 16px; font-size:16px; display:none; z-index:30; }
+  #sheet { position:fixed; inset:0; z-index:20; background:#fff; display:flex; flex-direction:column; font:14px/1.4 "Google Sans",Roboto,Arial,sans-serif; color:#202124; }
+  #sheet[hidden] { display:none; }
+  .sh-top { display:flex; align-items:center; gap:12px; padding:8px 14px; border-bottom:1px solid #e0e0e0; flex-wrap:wrap; }
+  .sh-logo { width:28px; height:38px; background:#0f9d58; border-radius:3px; position:relative; flex:none; }
+  .sh-logo::after { content:""; position:absolute; left:6px; right:6px; top:14px; bottom:8px; border:2px solid #fff; background:linear-gradient(#fff 0 0) center/100% 2px no-repeat, linear-gradient(#fff 0 0) center/2px 100% no-repeat; }
+  .sh-title { font-size:18px; }
+  .sh-menu { color:#444; font-size:13px; display:flex; gap:14px; overflow-x:auto; white-space:nowrap; }
+  .sh-spacer { flex:1; }
+  .sh-fx { display:flex; align-items:center; border-bottom:1px solid #e0e0e0; font-size:13px; }
+  #sh-ref { width:70px; padding:5px 10px; border-right:1px solid #e0e0e0; text-align:center; }
+  .sh-fx i { padding:0 10px; color:#777; font-family:Georgia,serif; border-right:1px solid #e0e0e0; }
+  #sh-val { padding:5px 10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0; }
+  #sh-grid { flex:1; overflow:auto; background:#fff; min-height:0; }
+  #sh-grid table { border-collapse:separate; border-spacing:0; table-layout:fixed; width:max-content; font-size:13px; }
+  #sh-grid th, #sh-grid td { border:0; border-right:1px solid #e2e3e3; border-bottom:1px solid #e2e3e3; padding:0 6px; height:22px; line-height:21px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left; font-size:13px; }
+  #sh-grid thead th { position:sticky; top:0; z-index:3; background:#f8f9fa; font-weight:400; color:#444; text-align:center; }
+  #sh-grid .rowh { position:sticky; left:0; z-index:2; background:#f8f9fa; color:#444; text-align:center; font-weight:400; }
+  #sh-grid .corner { left:0; z-index:4; }
+  #sh-grid .hl { background:#e8eaed !important; font-weight:600; }
+  #sh-grid td.head { background:#f3f6fc; font-weight:600; }
+  #sh-grid td.num { text-align:right; }
+  #sh-grid td.sel { outline:2px solid #1a73e8; outline-offset:-2px; background:#fff; }
+  #sh-tabs { display:flex; gap:2px; border-top:1px solid #e0e0e0; background:#f8f9fa; padding:4px 8px 6px; overflow-x:auto; }
+  #sh-tabs button { border:0; border-radius:4px; padding:6px 14px; background:transparent; color:#444; font:inherit; white-space:nowrap; }
+  #sh-tabs button:hover { background:#e8eaed; color:#202124; }
+  #sh-tabs button.on { background:#e6f4ea; color:#0b6b3a; font-weight:600; box-shadow:inset 0 -2px 0 #0f9d58; }
+  @media (max-width:620px) { .cols { grid-template-columns:1fr; } h1 { font-size:34px; } main { padding-top:24px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Inspo</h1><span class="tag">Prototype · sample data, invented people</span></div>
+    <button data-a="sheet">Open raw data sheet</button>
+  </header>
+  <div id="view"></div>
+</main>
+<div id="toast" role="status"></div>
+<div id="sheet" hidden role="dialog" aria-label="Inspo competitors, sample data sheet">
+  <div class="sh-top">
+    <div class="sh-logo" aria-hidden="true"></div>
+    <div><div class="sh-title">Inspo competitors</div><div class="sh-menu"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Data</span><span>Tools</span><span>Help</span></div></div>
+    <span class="tag">Mock of the raw data sheet · invented data</span>
+    <span class="sh-spacer"></span>
+    <button data-s="close">Back to Inspo</button>
+  </div>
+  <div class="sh-fx"><span id="sh-ref">A1</span><i>fx</i><span id="sh-val"></span></div>
+  <div id="sh-grid"></div>
+  <div id="sh-tabs"></div>
+</div>
+
+<script>
+// ---------------------------------------------------------------- mock data (everyone and everything here is invented)
+const PEOPLE = {
+  "Maya Lindqvist": {
+    channels: [
+      {label:"LinkedIn", url:"https://www.linkedin.com/in/maya-lindqvist-example/", followers:48230, likes:312, comments:27, posts:14},
+      {label:"Newsletter", url:"https://mayalindqvist.example/newsletter", followers:null, likes:null, comments:null, posts:4, newsletter:true},
+      {label:"Facebook", url:"https://www.facebook.com/mayalindqvist.example", followers:9140, likes:41, comments:3, posts:6}],
+    finding: {channel:"LinkedIn", text:"Says the hardest part of leaving a job was setting a first price, and describes how a conversation at the Northlight Founders Summit led to a move from hourly rates to a fixed-price package. Links imposter syndrome to pricing, as the feeling that a price has to be earned before it can be charged.",
+      quote:"I thought I had to earn the right to charge that number.", signal:"opinion", hot:{x:"3.4", now:"1,064", usual:"312"}}
+  },
+  "Daniel Okafor": {
+    channels: [
+      {label:"LinkedIn", url:"https://www.linkedin.com/in/daniel-okafor-example/", followers:22710, likes:186, comments:19, posts:11},
+      {label:"YouTube", url:"https://www.youtube.com/@danielokafor-example", followers:6480, likes:94, comments:12, posts:4},
+      {label:"X", url:"https://x.com/danokafor_example", followers:11350, likes:38, comments:4, posts:41}],
+    finding: {channel:"LinkedIn", text:"Reports back from the Northlight Founders Summit panel on first clients, saying most questions from the room were about finding good clients after leaving employment. Shares three questions used to screen new clients and names imposter syndrome as the reason many people skip the screening.",
+      quote:"Most of us skip screening because we are scared there won't be a next lead.", signal:"event", video:"12 minute"}
+  },
+  "Priya Raman": {
+    channels: [
+      {label:"LinkedIn", url:"https://www.linkedin.com/in/priya-raman-example/", followers:15890, likes:143, comments:16, posts:9},
+      {label:"Blog", url:"https://priyaraman.example/blog", followers:null, likes:null, comments:null, posts:3},
+      {label:"Podcast", url:"https://priyaraman.example/podcast/feed", followers:null, likes:null, comments:null, posts:5}],
+    finding: {channel:"Blog", text:"Describes speaking at the Northlight Founders Summit and says the nerves eased after sharing real client numbers instead of general advice. Announces a six-week group programme on positioning, starting in January, priced at $600.",
+      quote:"The room relaxed the moment I put my real numbers on the slide.", signal:"offer"}
+  }
+};
+const SUMMARY_TOPICS = [
+  who => `${who.length} people out of ${who.total} wrote about the Northlight Founders Summit: ${list(who)}.`
+];
+const DROPPED = [
+  {title:"My morning routine, in 9 photos", source:"Facebook · Maya Lindqvist"},
+  {title:"We're hiring a part-time video editor", source:"LinkedIn · Daniel Okafor"}
+];
+const SUGGESTED = [
+  {name:"Jonas Weber", why:"Wrote that a personal brand does not need a point of view before it has ten real client stories.", followers:12480, likes:201, comments:33, posts:12},
+  {name:"Camila Duarte", why:"Argues that a point of view comes from repeated client work, not from a branding exercise.", followers:31900, likes:274, comments:21, posts:16}
+];
+
+const slug = n => n.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-|-$/g,"") || "person";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => v == null ? "n/a" : v.toLocaleString("en-US");
+const hash = s => [...s].reduce((h,c) => (h*31 + c.charCodeAt(0)) >>> 0, 7);
+const list = a => a.length < 2 ? a.join("") : a.slice(0,-1).join(", ") + " and " + a[a.length-1];
+
+function person(name) {
+  if (PEOPLE[name]) return PEOPLE[name];
+  const h = hash(name), s = slug(name);
+  return PEOPLE[name] = {
+    channels: [
+      {label:"LinkedIn", url:`https://www.linkedin.com/in/${s}-example/`, followers:5000 + h%30000, likes:40 + h%260, comments:4 + h%30, posts:5 + h%12},
+      {label:"Blog", url:`https://${s}.example/blog`, followers:null, likes:null, comments:null, posts:1 + h%5}],
+    finding: {channel:"LinkedIn", text:"Says a clear offer mattered more than posting often when looking for the first clients, and describes cutting a service list from seven items to two.",
+      quote:"Two offers sold better than seven ever did.", signal:"opinion"}
+  };
+}
+function channelFor(name, url) {
+  const known = person(name).channels.find(c => c.url === url);
+  if (known) return known;
+  let host = url; try { host = new URL(url).hostname.replace(/^www\./,""); } catch (e) {}
+  const label = /linkedin/.test(host) ? "LinkedIn" : /facebook/.test(host) ? "Facebook" : /youtube/.test(host) ? "YouTube" : /(^|\.)x\.com|twitter/.test(host) ? "X" : url;
+  const h = hash(url), social = label !== url;
+  return {label, url, followers: social ? 3000 + h%20000 : null, likes: social ? 20 + h%200 : null, comments: social ? 2 + h%25 : null, posts: 2 + h%12};
+}
+
+// ---------------------------------------------------------------- state
+const fresh = () => ({step:1, tab:"find", days:7, names:Object.keys(PEOPLE).slice(0,3).join("\n"), refresh:false,
+  handName:"", handText:"", comment:"", texts:{}, decisions:{}, verdicts:{}, dropped:{}, video:false,
+  subscribed:{}, topic:"", suggestions:null, followed:{}, fromHand:false});
+let S = fresh();
+const view = document.getElementById("view");
+const urls = t => [...new Set((t || "").split("\n").map(x => x.trim()).filter(x => /^https?:\/\//.test(x)))];
+const key = (name, url) => name + "||" + url;  // one decision per person and channel
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 3200);
+}
+function go(step) { S.step = step; render(); scrollTo(0,0); }
+let timers = [];
+function stopTimers() { timers.forEach(clearTimeout); timers = []; }
+function wait(title, lines, then, each = 650) {
+  stopTimers(); scrollTo(0,0);
+  view.innerHTML = `<h2><span class="spin"></span>${esc(title)}</h2><ul class="ticks"></ul>`;
+  lines.forEach((l,i) => timers.push(setTimeout(() => view.querySelector("ul").insertAdjacentHTML("beforeend", `<li>✓ ${esc(l)}</li>`), each*(i+1))));
+  timers.push(setTimeout(then, each*(lines.length+1)));
+}
+
+// ---------------------------------------------------------------- screens
+const metricsTable = c => `<div class="scroll"><table><tr><th>channel</th><th>Followers</th><th>median likes per post</th><th>median comments per post</th><th>number of posts</th></tr>
+  <tr><td><a data-a="link">${esc(c.label)}</a></td><td>${num(c.followers)}</td><td>${num(c.likes)}</td><td>${num(c.comments)}</td><td>${c.posts}</td></tr></table></div>`;
+
+const screens = {
+  1: () => `<h2>Who do you want to follow?</h2>
+    <label class="l" for="days">Look back (days)</label><input type="number" id="days" data-k="days" min="1" max="90" value="${esc(S.days)}">
+    <div class="tabs"><button data-a="tab" data-v="find" class="${S.tab==="find"?"on":""}">Find me channels</button><button data-a="tab" data-v="hand" class="${S.tab==="hand"?"on":""}">I have the channels</button></div>
+    ${S.tab === "find" ? `
+      <label class="l" for="names">Competitor names, one per line</label><textarea id="names" data-k="names" rows="5">${esc(S.names)}</textarea>
+      <div class="row"><label><input type="checkbox" data-k="refresh" ${S.refresh?"checked":""}> Search again even if channels were saved before</label></div>
+      <p class="muted">Search price: about $0.15 per name.</p>
+      <button class="primary" data-a="find">Find their channels</button>`
+    : `
+      <label class="l" for="hn">Competitor name (optional)</label><input type="text" id="hn" data-k="handName" value="${esc(S.handName)}">
+      <label class="l" for="ht">Channels, one per line</label><textarea id="ht" data-k="handText" rows="6" placeholder="https://www.linkedin.com/in/someone/&#10;https://www.facebook.com/somepage&#10;https://medium.com/@someone">${esc(S.handText)}</textarea>
+      <div class="row"><button class="primary" data-a="hand">Approve and run</button><a data-a="sample">Paste sample links</a></div>`}`,
+
+  2: () => `<h2>Check the channels</h2>
+    <div class="cols"><div>
+      ${Object.keys(S.texts).map(n => {
+        const nl = person(n).channels.find(c => c.newsletter && urls(S.texts[n]).includes(c.url));
+        return `<label class="l">${esc(n)}</label><textarea rows="5" data-person="${esc(n)}" wrap="off">${esc(S.texts[n])}</textarea>
+        ${urls(S.texts[n]).length ? "" : `<p class="muted">Nothing found. Add links above, or this competitor will be skipped.</p>`}
+        ${nl ? (S.subscribed[n] ? `<div class="note ok">Subscribed. The first email from ${esc(n)} will be moved into the newsletters Gmail folder.</div>`
+          : `<p class="muted">${esc(n)} has a newsletter with no public feed, so it can only be collected by subscribing.</p><button data-a="subscribe" data-v="${esc(n)}">Subscribe to ${esc(n)}'s newsletter</button>`) : ""}`;
+      }).join("")}
+    </div><div>
+      <label class="l"><b>Comments</b></label>
+      <textarea rows="10" data-k="comment" placeholder="Add any comments. They will be applied only for this run">${esc(S.comment)}</textarea>
+    </div></div>
+    <div class="row"><button data-a="goto" data-v="1">Back</button><button class="primary" data-a="approve">Approve and run</button></div>`,
+
+  measure: () => `<h2>Decide on the channels</h2><p class="muted">All data is for the last 30 days.</p>
+    ${Object.keys(S.texts).filter(n => urls(S.texts[n]).length).map(n => `<div class="box"><h3>${esc(n)}</h3>
+      ${urls(S.texts[n]).map(u => { const k = key(n,u), d = S.decisions[k]; return `<div class="box">${metricsTable(channelFor(n,u))}
+        <div class="row"><button class="add ${d==="add"?"on":""}" aria-pressed="${d==="add"}" data-a="decide" data-v="add" data-k2="${esc(k)}">Add channel</button>
+        <button class="rej ${d==="reject"?"on":""}" aria-pressed="${d==="reject"}" data-a="decide" data-v="reject" data-k2="${esc(k)}">Reject channel</button><span class="muted">Decision: ${d || "not decided yet"}</span></div></div>`; }).join("")}
+    </div>`).join("")}
+    <div class="row between"><button data-a="goto" data-v="${S.fromHand?1:2}">Back</button>
+      <button class="primary" data-a="run">Continue with the channels I added</button></div>`,
+
+  digest: () => {
+    const names = Object.keys(S.followed);
+    const summit = names.filter(n => /Northlight/.test(person(n).finding.text));
+    const imposter = names.filter(n => /imposter/.test(person(n).finding.text));
+    const bullets = [];
+    if (summit.length >= 3) bullets.push(`${summit.length} people out of ${names.length} wrote about the Northlight Founders Summit: ${list(summit)}.`);
+    if (summit.length >= 3 && imposter.length >= 2) bullets.push(`Imposter syndrome came up more than once. ${list(imposter)} posted about it.`);
+    const visible = names.filter(n => S.verdicts[n] !== "no");
+    return `
+    ${S.comment.trim() ? `<div class="note">Your comments for this run were applied (this run only, nothing saved):<br>• ${esc(S.comment.trim()).replace(/\n+/g,"<br>• ")}</div>` : ""}
+    <p class="muted">Last ${esc(S.days)} days · ${names.length} ${names.length===1?"person":"people"} · ${Object.values(S.followed).reduce((a,b)=>a+b.length,0)} channels</p>
+    ${bullets.length ? `<div class="box"><b>Summary</b><ul>${bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul></div>` : ""}
+    ${visible.length ? "" : `<p class="muted">No findings to review in this run.</p>`}
+    ${visible.map(n => { const f = person(n).finding;
+      const label = S.followed[n].map(u => channelFor(n,u).label);
+      const src = label.includes(f.channel) ? f.channel : label[0];
+      return `<div class="box"><p><b>${esc(n)}</b> — ${esc(f.text)}<br><a data-a="link">${esc(src)}</a></p>
+        ${f.hot ? `<p><span class="badge">🔥 More engaging than usual</span> <b>${f.hot.x}× this person's usual likes</b> · ${f.hot.now} vs a usual ${f.hot.usual}</p>` : ""}
+        ${f.video ? (S.video ? `<div class="note ok">Video fetched. What it says is below.</div>
+            <div class="box"><p><b>From the video</b> — Walks through the three screening questions: who decides on budget, what happens if the problem is left alone, and what was already tried. Says one “no” answer is enough to turn a project down.</p></div>`
+          : `<p class="muted">This post has a ${f.video} video.</p><p><button data-a="video">Fetch video</button></p>`) : ""}
+        <div class="row">${S.verdicts[n]==="yes" ? `<b style="color:var(--green)">✓ Relevant</b>` : `<button class="green" data-a="rel" data-v="${esc(n)}">Relevant</button>`}
+        <button data-a="nrel" data-v="${esc(n)}">Not relevant</button></div></div>`; }).join("")}
+    <h2>The AI dropped these: check them</h2>
+    <p class="muted">Items the AI judged not relevant in this run. If you mark one Relevant, the AI missed it, and that is a strong signal for improving the rules.</p>
+    ${DROPPED.map((d,i) => !names.some(n => d.source.includes(n)) ? "" : `<div class="box"><p><b>${esc(d.title)}</b><br>${esc(d.source)} · <a data-a="link">open</a></p>
+      ${S.dropped[i] ? `<p class="muted">Marked: ${S.dropped[i]}</p>` : `<div class="row"><button data-a="drop" data-i="${i}" data-v="relevant">Relevant</button><button data-a="drop" data-i="${i}" data-v="not relevant">Not relevant</button></div>`}</div>`).join("")}
+    <p><button data-a="rawdata">Go to raw data</button></p>
+    <input type="text" data-k="topic" value="${esc(S.topic)}" aria-label="What do you want to explore?" placeholder='e.g. the idea that a personal brand needs a "point of view"'>
+    <p class="muted">Finds people who wrote about the same thing. About $0.15 per search.</p>
+    <p><button class="primary wide" data-a="voices">Find who else wrote about this</button></p>
+    <div id="voices">${(S.suggestions || []).map(p => `<div class="box" id="s-${slug(p.name)}"><p><b>${p.name}</b> — ${p.why}<br><a data-a="link">Where I found them</a></p>
+      ${metricsTable({label:"LinkedIn", ...p})}
+      <div class="row"><button data-a="addperson" data-v="${p.name}">Add ${p.name} to competitors</button><button data-a="rejectperson" data-v="${p.name}">Reject ${p.name}</button></div></div>`).join("")}</div>
+    <p><button data-a="restart">Start over</button></p>`;
+  }
+};
+function render() { view.innerHTML = screens[S.step](); }
+
+// ---------------------------------------------------------------- mock Google Sheet (the raw data behind the digest)
+// Same tabs and column names as the real sheet. Every person, post and number is invented.
+const SHEET_TABS = ["Settings","Rules","Runs","Collected","AI_log","Findings","Engagement_baseline","Digests","API_usage"];
+const RUN_PREV = "run-20261129-0912", RUN_NOW = "run-20261206-1005", HAIKU = "claude-haiku-4-5-20251001";
+const SIGNAL = {opinion:"content_theme", event:"event", offer:"product_launch"};
+const CATEGORY = {content_theme:"content", event:"event", product_launch:"product"};
+const META = {
+  "Maya Lindqvist": {pos:"Pricing coach for first-time freelancers", kw:"pricing, fixed-price packages, first clients",
+    themes:'["pricing","imposter syndrome"]', terms:'["fixed-price package"]', aud:'["new freelancers"]',
+    post:"I used to say my rate before I could stop myself. At the Northlight Founders Summit someone asked why I charged by the hour. I thought I had to earn the right to charge that number. Three weeks later I moved to a fixed-price package."},
+  "Daniel Okafor": {pos:"Client acquisition for consultants", kw:"screening, first clients, discovery calls",
+    themes:'["first clients","screening","imposter syndrome"]', terms:'["screening questions"]', aud:'["consultants leaving employment"]',
+    post:"Notes from the first-clients panel at the Northlight Founders Summit. Most of us skip screening because we are scared there won't be a next lead. Here are the three questions I ask before I send a proposal."},
+  "Priya Raman": {pos:"Positioning for experts going independent", kw:"positioning, group programme, speaking",
+    themes:'["positioning","speaking"]', terms:'["group programme"]', aud:'["independent experts"]',
+    post:"I spoke at the Northlight Founders Summit last week. The room relaxed the moment I put my real numbers on the slide. My six-week positioning programme starts in January, $600."}
+};
+// Findings of the earlier run. The fourth one failed the quote check: the quote is not in the post, so it never reached a digest.
+const PRIOR = [
+  {n:"Daniel Okafor", label:"LinkedIn", date:"11-27", title:"Why I say no", signal:"content_theme", ok:true, conf:0.9, nov:0.9, review:"relevant",
+   text:"Here is the checklist I use before I say yes to a client. I turned down two projects last month and slept better for it.",
+   summary:"Shares a checklist for deciding when to turn down a client and says two projects were declined last month.",
+   quote:"I turned down two projects last month and slept better for it.", themes:'["client selection"]'},
+  {n:"Priya Raman", label:"Blog", date:"11-28", title:"The waitlist is open", signal:"product_launch", ok:true, conf:0.95, nov:0.9, review:"",
+   text:"The positioning programme waitlist is open. Early access costs $450. Early access closes on the 12th.",
+   summary:"Announces a waitlist for a six-week positioning programme with early access at $450.",
+   quote:"Early access closes on the 12th.", themes:'["positioning","course"]'},
+  {n:"Maya Lindqvist", label:"LinkedIn", date:"11-26", title:"Three packages", signal:"content_theme", ok:true, conf:0.9, nov:0.9, review:"relevant",
+   text:"Three packages, three prices, one conversation. I stopped quoting hours and started describing outcomes. Here are the three.",
+   summary:"Argues that three fixed-price packages are easier to sell than an hourly rate and describes the three packages.",
+   quote:"Three packages, three prices, one conversation.", themes:'["pricing","packages"]'},
+  {n:"Priya Raman", label:"LinkedIn", date:"11-25", title:"A quiet month", signal:"content_theme", ok:false, conf:0.8, nov:0.9, review:"",
+   text:"I went quiet for a month and referrals dropped. Back to posting weekly.",
+   summary:"Says client referrals dropped by half after a month without posting.",
+   quote:"Referrals dropped by half the month I went quiet.", themes:'["referrals","consistency"]'},
+  {n:"Daniel Okafor", label:"YouTube", date:"11-28", title:"Free workshop: screening clients", signal:"event", ok:true, conf:0.95, nov:0.2, review:"not_relevant",
+   text:"Free, live, 60 minutes, no replay. Join the workshop on 9 December.",
+   summary:"Announces a free online workshop on screening clients, held on 9 December.",
+   quote:"Free, live, 60 minutes, no replay.", themes:'["workshop"]'}
+];
+const dayIso = (md, t) => `2026-${md}T${t || "09:00:00"}+00:00`;
+const postUrl = (n, label, i) => (person(n).channels.find(c => c.label === label) || person(n).channels[0]).url.replace(/\/$/, "") + "/post-" + (i || 1);
+const jsonCell = o => JSON.stringify(o);
+
+// What the current run produced, derived from the choices made in the app
+function currentRun() {
+  const names = Object.keys(S.followed || {});
+  if (!names.length) return null;
+  const items = names.map((n, i) => {
+    const f = person(n).finding, labels = S.followed[n].map(u => channelFor(n, u).label);
+    const label = labels.includes(f.channel) ? f.channel : labels[0], signal = SIGNAL[f.signal] || "content_theme", m = META[n] || {};
+    return {n, i, label, signal, f, id: `${RUN_NOW}-${i + 1}`, url: postUrl(n, label), m,
+      text: m.post || `${f.quote} More examples follow in the post.`, v: S.verdicts[n],
+      eng: f.hot ? jsonCell({flag:"more_engaging", metric:"likes", ratio:Number(f.hot.x), value:1064, baseline:312}) : ""};
+  });
+  const dropped = DROPPED.map((d, i) => ({...d, i})).filter(d => names.some(n => d.source.includes(n)));
+  return {names, items, dropped};
+}
+const findingRow = o => [o.id, o.run, o.n, o.signal, CATEGORY[o.signal] || "content", o.summary, o.quote, o.ok ? "Y" : "N", o.conf, o.nov,
+  `${o.n} — ${o.label}`, o.n, o.url, o.date, o.themes, "[]", o.aud || '["independent experts"]', o.terms || "[]", "", o.created,
+  o.review || "", o.review ? dayIso("12-06", "10:12:00") : "", "", o.eng || ""];
+
+const SHEET = {
+  Settings() {
+    const run = currentRun(), names = [...new Set([...Object.keys(PEOPLE).slice(0, 3), ...(run ? run.names : [])])];
+    const rows = names.map(n => [n, "weekly", person(n).channels.map(c => c.url).join("\n"), (META[n] || {}).pos || "", (META[n] || {}).kw || "", "Y"]);
+    rows.push(["Elena Marsh", "weekly", "https://www.linkedin.com/in/elena-marsh-example/\nhttps://elenamarsh.example/blog", "Sales calls for solo consultants", "sales calls, objections", "Y"],
+              ["Tomas Reyes", "monthly", "https://www.linkedin.com/in/tomas-reyes-example/", "Fractional operations lead", "operations, hiring", "N"]);
+    return {head:["competitor","frequency","channels","positioning","keywords","active"], rows};
+  },
+  Rules() {
+    return {head:["part","rules_text","last_edited_by","last_edited_at"], rows:[
+      ["General", "Who this is for: an independent expert building a personal brand.\n\nThe three circles:\n(1) Pricing and offers: fixed-price packages, first price, group programmes\n(2) Finding the first clients: screening, referrals, discovery calls\n(3) Positioning: point of view, speaking, personal brand\n\nOut of scope, do not flag: hiring posts, personal life updates, generic motivation.\n\nIf unsure whether something qualifies, include it and explain why in the summary.\n\nHow to write: Report only what the source says. Describe, do not interpret. No advice or implications. Use neutral verbs: argues, shares, announces.\n\nFile the finding under the person who wrote the post.", "Admin", "2026-11-18T14:02:11+00:00"],
+      ["Competitors", "What are they saying, and what would I say differently?\nAlso flag: new offers and prices, events they speak at, partnerships.\nWho we track (for the reviewer, the AI does not apply this): 10,000+ followers or posts that regularly get more engagement than usual.", "Admin", "2026-11-18T14:03:40+00:00"]]};
+  },
+  Runs() {
+    const run = currentRun();
+    const rows = [
+      ["run-20261115-0841", "app", dayIso("11-15", "08:41:02"), "Maya Lindqvist | https://www.linkedin.com/in/maya-lindqvist-example/", "typed_only", 2, 9, 9, 7, 6, 6, 0, "", 0.0187, dayIso("11-15", "08:41:58"), "done", '{"anthropic":0.0187,"apify":0}'],
+      ["run-20261122-1530", "app", dayIso("11-22", "15:30:10"), "Daniel Okafor | https://x.com/danokafor_example", "collect_only", 3, 24, 19, "", "", "", 1, "", 0.0083, dayIso("11-22", "15:32:14"), "done", '{"anthropic":0,"apify":0.0083}'],
+      [RUN_PREV, "app", dayIso("11-29", "09:12:41"), "Daniel Okafor | https://www.linkedin.com/in/daniel-okafor-example/; Priya Raman | https://priyaraman.example/blog; Maya Lindqvist | https://www.linkedin.com/in/maya-lindqvist-example/", "typed_only", 9, 41, 36, 11, 10, 10, 0, "", 0.094, dayIso("11-29", "09:13:39"), "done", '{"anthropic":0.052,"apify":0.042}']];
+    if (run) {
+      const chan = Object.values(S.followed).reduce((a, b) => a + b.length, 0), got = Math.max(chan * 4, 6);
+      rows.push([RUN_NOW, "app", dayIso("12-06", "10:05:12"), run.names.map(n => `${n} | ${S.followed[n][0]}`).join("; "), "typed_only", chan, got, got - 2,
+        run.items.length + run.dropped.length, run.items.length, run.items.length, 0, "", apiCurrent().reduce((a, r) => a + r[6], 0).toFixed(4) * 1, dayIso("12-06", "10:06:21"), "done", '{"anthropic":0.0214,"apify":0.0301}']);
+    }
+    return {head:["run_id","started_by","started_at","inputs_used","mode","sources_checked","collected","new_after_dedup","ai_findings","quote_verified","in_digest","zero_result_sources","errors","est_cost","finished_at","status","cost_breakdown"], rows};
+  },
+  Collected() {
+    const rows = PRIOR.map((o, i) => [RUN_PREV, `${o.n} — ${o.label}`, o.label === "Blog" ? "rss" : "apify", postUrl(o.n, o.label, i + 2), dayIso(o.date), o.n, o.title, o.text, "Y", hash(o.text).toString(16).padStart(8, "0") + "c1", dayIso("11-29", "09:12:58")]);
+    const run = currentRun();
+    if (run) {
+      run.items.forEach(o => rows.push([RUN_NOW, `${o.n} — ${o.label}`, o.label === "Blog" ? "rss" : "apify", o.url, dayIso("12-04", "08:30:00"), o.n, o.label === "Blog" ? "Notes from the summit" : "", o.text, "Y", hash(o.text).toString(16).padStart(8, "0") + "a7", dayIso("12-06", "10:05:40")]));
+      run.dropped.forEach(d => rows.push([RUN_NOW, d.source.replace(" · ", " — "), "apify", `https://example.test/dropped-${d.i + 1}`, dayIso("12-03", "18:20:00"), d.source.split(" · ")[1], d.title, d.title + ".", "Y", hash(d.title).toString(16).padStart(8, "0") + "d3", dayIso("12-06", "10:05:40")]));
+    }
+    return {head:["run_id","source","tool","url","published_at","author","title","text","text_complete","content_hash","collected_at"], rows};
+  },
+  AI_log() {
+    const rows = PRIOR.map((o, i) => [RUN_PREV, postUrl(o.n, o.label, i + 2), "finding", `{"findings":[{"entity":"${o.n}","signal_type":"${o.signal}","summary":"${o.summary}","evidence_quote":"${o.quote}"}]}`, dayIso("11-29", "09:13:12")]);
+    rows.push([RUN_PREV, "https://example.test/dropped-0", "nothing", '{"findings":[]}', dayIso("11-29", "09:13:20")]);
+    const run = currentRun();
+    if (run) {
+      run.items.forEach(o => rows.push([RUN_NOW, o.url, "finding", `{"findings":[{"entity":"${o.n}","signal_type":"${o.signal}","summary":"${o.f.text.slice(0, 60)}…","evidence_quote":"${o.f.quote}"}]}`, dayIso("12-06", "10:05:58")]));
+      run.dropped.forEach(d => rows.push([RUN_NOW, `https://example.test/dropped-${d.i + 1}`, "nothing", '{"findings":[]}', dayIso("12-06", "10:05:59")]));
+    }
+    return {head:["run_id","item_url","verdict","raw_ai_response","logged_at"], rows};
+  },
+  Findings() {
+    const rows = PRIOR.map((o, i) => findingRow({...o, id: `${RUN_PREV}-${i + 1}`, run: RUN_PREV, url: postUrl(o.n, o.label, i + 2), date: dayIso(o.date),
+      terms: (META[o.n] || {}).terms, aud: (META[o.n] || {}).aud, created: dayIso("11-29", "09:13:30")}));
+    const run = currentRun();
+    if (run) run.items.forEach(o => rows.push(findingRow({id:o.id, run:RUN_NOW, n:o.n, label:o.label, signal:o.signal, summary:o.f.text, quote:o.f.quote, ok:true, conf:0.9,
+      nov:0.9, url:o.url, date:dayIso("12-04", "08:30:00"), themes:o.m.themes || '["first clients"]', terms:o.m.terms, aud:o.m.aud, created:dayIso("12-06", "10:06:10"),
+      review:o.v === "yes" ? "relevant" : o.v === "no" ? "not_relevant" : "", eng:o.eng})));
+    return {head:["finding_id","run_id","entity","signal_type","signal_category","summary","evidence_quote","quote_verified","confidence","novelty","source","author","url","date","themes","value_claims","target_audience","terminology","other_note","created_at","review_status","reviewed_at","reject_reason","engagement"], rows};
+  },
+  Engagement_baseline() {
+    const rows = [], runs = [[RUN_PREV, dayIso("11-29", "09:13:30")]], run = currentRun();
+    if (run) runs.push([RUN_NOW, dayIso("12-06", "10:06:10")]);
+    runs.forEach(([id, at], k) => Object.keys(PEOPLE).slice(0, 3).forEach(n => person(n).channels.filter(c => c.followers != null).forEach(c =>
+      rows.push([id, at, n, c.url, c.label.toLowerCase(), c.followers + k * 35, c.posts, c.likes, c.comments]))));
+    return {head:["run_id","created_at","entity","channel_url","platform","followers","posts_n","median_likes","median_comments"], rows};
+  },
+  Digests() {
+    const text = o => o.map(x => `${x.n}\n${x.s}`).join("\n\n");
+    const rows = [[RUN_PREV, "2026-11-22 to 2026-11-29", text([{n:PRIOR[0].n, s:PRIOR[0].summary}, {n:PRIOR[1].n, s:PRIOR[1].summary}, {n:PRIOR[2].n, s:PRIOR[2].summary}]), dayIso("11-29", "09:13:35")]];
+    const run = currentRun();
+    if (run) rows.push([RUN_NOW, `2026-11-29 to 2026-12-06`, text(run.items.map(o => ({n:o.n, s:o.f.text}))), dayIso("12-06", "10:06:15")]);
+    return {head:["run_id","date_range","digest_text","created_at"], rows};
+  },
+  API_usage: () => ({head:["at","purpose","model","input_tokens","output_tokens","web_searches","est_cost_usd","detail"], rows:[...API_SEED, ...apiCurrent()]}),
+};
+const API_SEED = [
+  [dayIso("11-15", "08:41:09"), "Find channels", HAIKU, 82219, 735, 6, 0.14589, "Maya Lindqvist"],
+  [dayIso("11-15", "08:41:40"), "Extract findings", HAIKU, 2490, 553, 0, 0.00526, "Maya Lindqvist — LinkedIn"],
+  [dayIso("11-15", "08:41:52"), "Write digest", HAIKU, 1286, 159, 0, 0.00208, "Maya Lindqvist"],
+  [dayIso("11-22", "15:30:44"), "Measure channel metrics", "apify", 0, 0, 0, 0.0083, "Daniel Okafor — X"],
+  [dayIso("11-29", "09:12:50"), "Measure channel metrics", "apify", 0, 0, 0, 0.042, "3 people, 9 channels"],
+  [dayIso("11-29", "09:13:05"), "Extract findings", HAIKU, 2711, 602, 0, 0.00572, "Daniel Okafor — LinkedIn"],
+  [dayIso("11-29", "09:13:12"), "Extract findings", HAIKU, 2204, 498, 0, 0.00469, "Priya Raman — Blog"],
+  [dayIso("11-29", "09:13:20"), "Extract findings", HAIKU, 2390, 531, 0, 0.00505, "Maya Lindqvist — LinkedIn"],
+  [dayIso("11-29", "09:13:33"), "Write digest", HAIKU, 1470, 214, 0, 0.00254, "3 people"]];
+function apiCurrent() {
+  const run = currentRun();
+  if (!run) return [];
+  const rows = [[dayIso("12-06", "10:05:20"), "Measure channel metrics", "apify", 0, 0, 0, 0.0301, `${run.names.length} people`]];
+  run.items.forEach(o => rows.push([dayIso("12-06", "10:05:5" + (o.i % 10)), "Extract findings", HAIKU, 2300 + o.i * 140, 520 + o.i * 20, 0, Number((0.0049 + o.i * 0.0003).toFixed(5)), `${o.n} — ${o.label}`]));
+  rows.push([dayIso("12-06", "10:06:12"), "Write digest", HAIKU, 1480, 220, 0, 0.00256, `${run.names.length} people`]);
+  return rows;
+}
+
+// ---- the viewer. It is one self-contained function so the same code runs in the new window and, if the browser blocks pop-ups, inside the page.
+function sheetViewer(doc, DATA, TABS, START, onClose) {
+  const $ = id => doc.getElementById(id), root = $("sheet");
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const colLetter = i => { let s = ""; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; };
+  const cellText = v => v == null ? "" : String(v);
+  let tab = START, sel = {r:0, c:0}, cur = {head:[], rows:[]}, dims = {rows:0, cols:0};
+  const cellAt = (r, c) => r === 0 ? cur.head[c] : (cur.rows[r - 1] || [])[c];
+
+  function render() {
+    cur = DATA[tab];
+    dims = {rows: Math.max(cur.rows.length + 1, 32), cols: Math.max(cur.head.length, 9)};
+    const widths = Array.from({length: dims.cols}, (_, c) => {
+      const longest = Math.max(cur.head[c] ? cur.head[c].length + 3 : 6, ...cur.rows.slice(0, 25).map(r => cellText(r[c]).split("\n")[0].length));
+      return Math.min(Math.max(longest * 8 + 22, 84), 340);
+    });
+    let h = `<table><colgroup><col style="width:46px">${widths.map(w => `<col style="width:${w}px">`).join("")}</colgroup><thead><tr><th class="corner"></th>`;
+    for (let c = 0; c < dims.cols; c++) h += `<th class="colh" data-c="${c}">${colLetter(c)}</th>`;
+    h += "</tr></thead><tbody>";
+    for (let r = 0; r < dims.rows; r++) {
+      h += `<tr><th class="rowh" data-r="${r}">${r + 1}</th>`;
+      for (let c = 0; c < dims.cols; c++) {
+        const v = cellAt(r, c), isNum = r > 0 && typeof v === "number";
+        h += `<td data-r="${r}" data-c="${c}" class="${r === 0 ? "head" : ""}${isNum ? " num" : ""}">${esc(cellText(v).replace(/\s*\n\s*/g, " "))}</td>`;
+      }
+      h += "</tr>";
+    }
+    $("sh-grid").innerHTML = h + "</tbody></table>";
+    $("sh-tabs").innerHTML = TABS.map(t => `<button data-s="tab" data-v="${t}" class="${t === tab ? "on" : ""}">${t}</button>`).join("");
+    select(sel.r, sel.c, false);
+  }
+  function select(r, c, scroll) {
+    sel = {r: Math.max(0, Math.min(dims.rows - 1, r)), c: Math.max(0, Math.min(dims.cols - 1, c))};
+    const grid = $("sh-grid");
+    grid.querySelectorAll(".sel,.hl").forEach(e => e.classList.remove("sel", "hl"));
+    const td = grid.querySelector(`td[data-r="${sel.r}"][data-c="${sel.c}"]`);
+    if (td) { td.classList.add("sel"); if (scroll !== false) td.scrollIntoView({block:"nearest", inline:"nearest"}); }
+    const ch = grid.querySelector(`.colh[data-c="${sel.c}"]`), rh = grid.querySelector(`.rowh[data-r="${sel.r}"]`);
+    if (ch) ch.classList.add("hl");
+    if (rh) rh.classList.add("hl");
+    $("sh-ref").textContent = colLetter(sel.c) + (sel.r + 1);
+    $("sh-val").textContent = cellText(cellAt(sel.r, sel.c));
+  }
+  function show(t) { tab = t; sel = {r:0, c:0}; render(); $("sh-grid").scrollTo(0, 0); }
+
+  root.addEventListener("click", e => {
+    const td = e.target.closest("td[data-r]");
+    if (td) return select(+td.dataset.r, +td.dataset.c, false);
+    const b = e.target.closest("[data-s]");
+    if (!b) return;
+    if (b.dataset.s === "tab") show(b.dataset.v); else if (b.dataset.s === "close") onClose();
+  });
+  doc.addEventListener("keydown", e => {
+    if (root.hidden) return;
+    if (e.key === "Escape") return onClose();
+    const d = {ArrowUp:[-1, 0], ArrowDown:[1, 0], ArrowLeft:[0, -1], ArrowRight:[0, 1]}[e.key];
+    if (d && !e.target.closest("button")) { e.preventDefault(); select(sel.r + d[0], sel.c + d[1]); }
+  });
+  show(START);
+  return {show};
+}
+
+// Opens the sheet in a new window with a snapshot of the data as it is right now. If the browser does not allow a new window, it opens inside the page instead.
+const sheetEl = document.getElementById("sheet"), overlayData = {};
+let overlay = null;
+function closeOverlay() { sheetEl.hidden = true; document.body.style.overflow = ""; }
+function openSheet(tab) {
+  const data = Object.fromEntries(SHEET_TABS.map(t => [t, SHEET[t]()]));
+  const win = window.open("", "inspo-sheet");
+  if (!win) {
+    Object.assign(overlayData, data);
+    sheetEl.hidden = false; document.body.style.overflow = "hidden";
+    if (overlay) overlay.show(tab); else overlay = sheetViewer(document, overlayData, SHEET_TABS, tab, closeOverlay);
+    return;
+  }
+  const shell = sheetEl.cloneNode(true);
+  shell.removeAttribute("hidden");
+  shell.querySelector("#sh-grid").innerHTML = ""; shell.querySelector("#sh-tabs").innerHTML = "";
+  shell.querySelector("[data-s=close]").textContent = "Close window";
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  win.document.open();
+  win.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspo competitors (mock sheet)</title><style>${document.getElementById("app-css").textContent}</style></head><body style="margin:0">${shell.outerHTML}
+<script>(${sheetViewer.toString()})(document, ${json}, ${JSON.stringify(SHEET_TABS)}, ${JSON.stringify(tab)}, function () { window.close(); });<\/script></body></html>`);
+  win.document.close();
+  win.focus();
+}
+
+function measureThen(fromHand) {
+  S.fromHand = fromHand; S.decisions = {};
+  const names = Object.keys(S.texts).filter(n => urls(S.texts[n]).length);
+  if (!names.length) return toast("There are no channel links to run.");
+  names.forEach(n => urls(S.texts[n]).forEach(u => S.decisions[key(n,u)] = "add"));  // approved unless rejected
+  const count = names.reduce((a,n) => a + urls(S.texts[n]).length, 0);
+  wait(`Measuring ${count} channel(s): audience and engagement…`, names.map(n => `${n}: channels measured`), () => go("measure"));
+}
+
+// ---------------------------------------------------------------- actions
+const actions = {
+  tab: v => { S.tab = v; render(); },
+  goto: v => go(v === "measure" ? v : Number(v)),
+  link: () => toast("Sample link. In the real app this opens the original page."),
+  sheet: () => openSheet("Settings"), rawdata: () => openSheet("Findings"),
+  sample: () => { S.handName = "Maya Lindqvist"; S.handText = PEOPLE["Maya Lindqvist"].channels.map(c => c.url).join("\n"); render(); },
+  find: () => {
+    const names = [...new Set(S.names.split("\n").map(n => n.trim()).filter(Boolean))];
+    if (!names.length) return toast("Type at least one name.");
+    S.texts = Object.fromEntries(names.map(n => [n, person(n).channels.map(c => c.url).join("\n")]));
+    wait("Searching the web for their channels…", names.map(n => `${n}: ${person(n).channels.length} channels found`), () => go(2));
+  },
+  hand: () => {
+    const links = urls(S.handText);
+    if (!links.length) return toast("Paste at least one link (starting with http).");
+    let name = S.handName.trim();
+    if (!name) {
+      const match = Object.keys(PEOPLE).find(n => PEOPLE[n].channels.some(c => links.includes(c.url)));
+      const last = links[0].replace(/\/+$/,"").split("/").pop().replace(/^@|-example$|\.example$/g,"");
+      name = match || last.split(/[-_.]+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    }
+    S.texts = {[name]: links.join("\n")};
+    measureThen(true);
+  },
+  subscribe: n => { S.subscribed[n] = true; render(); },
+  approve: () => measureThen(false),
+  decide: (v, el) => { S.decisions[el.dataset.k2] = v; render(); },
+  run: () => {
+    const followed = {};
+    for (const n in S.texts) { const a = urls(S.texts[n]).filter(u => S.decisions[key(n,u)] === "add"); if (a.length) followed[n] = a; }
+    if (!Object.keys(followed).length) return toast("No channel was added, so nothing was run.");
+    S.followed = followed; S.verdicts = {}; S.dropped = {}; S.video = false; S.suggestions = null;
+    wait("Collecting and writing the digest…", ["Posts collected from the approved channels", "Duplicates removed", "Each post read for findings",
+      "Every quote checked against its source", "Digest written"], () => go("digest"), 700);
+  },
+  video: () => { S.video = true; render(); },
+  rel: n => { S.verdicts[n] = "yes"; render(); },
+  nrel: n => { S.verdicts[n] = "no"; render(); toast("Removed from this list. It stays in the raw data sheet, marked not relevant."); },
+  drop: (v, el) => { S.dropped[el.dataset.i] = v; render(); },
+  voices: () => {
+    if (!S.topic.trim()) return toast("Type what you want to explore first.");
+    document.getElementById("voices").innerHTML = `<p><span class="spin"></span>Searching the web…</p>`;
+    timers.push(setTimeout(() => { S.suggestions = SUGGESTED.slice(); render(); }, 1400));
+  },
+  addperson: n => { S.names = n; S.tab = "find"; go(1); },
+  rejectperson: n => { S.suggestions = S.suggestions.filter(p => p.name !== n); render(); toast(`${n} will not be suggested again.`); },
+  restart: () => { stopTimers(); S = fresh(); go(1); }
+};
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-a]");
+  if (el) actions[el.dataset.a](el.dataset.v, el);
+});
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (el.dataset.k) S[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value;
+  if (el.dataset.person) S.texts[el.dataset.person] = el.value;
+});
+render();
+</script>
+</body>
+</html>
